@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: android:fullBackupContent="@xml/pushee_backup_rules", or copy the
+     <exclude> line into the app's own rules. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="pushee_secure.xml" />
+</full-backup-content>

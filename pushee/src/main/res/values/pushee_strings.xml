@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Name of the default notification channel in system settings.
+         Define the same string in the app to localise it. -->
+    <string name="pushee_default_channel_name">Notifications</string>
+    <!-- Accessibility label of the close button of in-app messages. -->
+    <string name="pushee_in_app_close">Close</string>
+
+    <!-- PusheeInboxView (Message Center). Define the same names in the app to localise them. -->
+    <string name="pushee_inbox_mark_all_read">Mark all read</string>
+    <plurals name="pushee_inbox_unread_count">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
+    <string name="pushee_inbox_empty_title">No messages yet</string>
+    <string name="pushee_inbox_empty_message">Messages you receive will show up here.</string>
+    <string name="pushee_inbox_error_title">Could not load messages</string>
+    <string name="pushee_inbox_error_message">Check your connection and try again.</string>
+    <string name="pushee_inbox_retry">Try again</string>
+    <string name="pushee_inbox_delete">Delete</string>
+    <string name="pushee_inbox_mark_read">Mark as read</string>
+    <string name="pushee_inbox_mark_unread">Mark as unread</string>
+    <string name="pushee_inbox_unread">Unread</string>
+    <string name="pushee_inbox_now">Just now</string>
+    <string name="pushee_inbox_loading">Loading messages</string>
+    <string name="pushee_inbox_action_failed">That did not work. Try again.</string>
+</resources>

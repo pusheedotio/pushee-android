@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Retries waiting calls as soon as the network is back. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 13+: requested by Pushee.requestPermission(activity). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!-- Pushee owns FCM push handling. Only one FirebaseMessagingService receives
+             MESSAGING_EVENT: an app with its own service extends PusheeMessagingService instead. -->
+        <service
+            android:name="io.pushee.android.PusheeMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Receives taps on notifications the SDK built (foreground pushes and their buttons),
+             reports them and opens the app. Never visible. -->
+        <activity
+            android:name="io.pushee.android.PusheeNotificationOpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Shows the Android 13+ notification permission dialog for Pushee.requestPermission(). -->
+        <activity
+            android:name="io.pushee.android.PusheePermissionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Background pushes are shown by FCM itself with these defaults. Override them in the
+             app manifest with tools:replace="android:value" / "android:resource". -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="pushee_default" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/pushee_ic_notification" />
+    </application>
+</manifest>

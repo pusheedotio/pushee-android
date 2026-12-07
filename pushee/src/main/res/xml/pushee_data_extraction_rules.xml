@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: keeps the device secret out of cloud backups and device transfers
+     (docs/sdk-contract.md, Storage rule 5). Reference it from the app's <application>
+     android:dataExtractionRules, or copy the <exclude> lines into the app's own rules. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="pushee_secure.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="pushee_secure.xml" />
+    </device-transfer>
+</data-extraction-rules>

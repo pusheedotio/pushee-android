@@ -1,0 +1,887 @@
+{
+  "exchanges": [
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "device_id": "3f2b8c1e-9a47-4d6e-b1c5-7e0a2d94f8aa",
+        "sdk_version": "1.0.0",
+        "apns_environment": "sandbox",
+        "notifications_enabled": true,
+        "timezone": "Europe/Berlin",
+        "language": "de-DE",
+        "country": "DE"
+      },
+      "status": 201,
+      "response": {
+        "id": "{{subscriber_id}}",
+        "identity": {
+          "required": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "device_id": "3f2b8c1e-9a47-4d6e-b1c5-7e0a2d94f8aa",
+        "timezone": "Europe/Berlin",
+        "notifications_enabled": true
+      },
+      "status": 200,
+      "response": {
+        "id": "{{subscriber_id}}",
+        "identity": {
+          "required": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "wrong-secret-0123456789abcdefghijklmnop",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+      },
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "0f9e8d7c6b5a49382716f5e4d3c2b1a00f9e8d7c6b5a49382716f5e4d3c2b1a0",
+        "device_id": "3f2b8c1e-9a47-4d6e-b1c5-7e0a2d94f8aa"
+      },
+      "status": 200,
+      "response": {
+        "id": "{{subscriber_id}}",
+        "identity": {
+          "required": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "{{android_device_secret}}",
+        "platform": "android",
+        "app_identifier": "com.acme.app",
+        "token": "fcm-token-example:APA91bH-example_registration.token",
+        "device_id": "8c1d4e7a-2b3f-4a60-9d51-0e6f7a8b9c10",
+        "timezone": "Asia/Calcutta",
+        "language": "en_IN",
+        "country": "in"
+      },
+      "status": 201,
+      "response": {
+        "id": "{{android_subscriber_id}}",
+        "identity": {
+          "required": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.unknown",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+      },
+      "status": 404,
+      "response": {
+        "message": "Not found."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.app"
+      },
+      "status": 422,
+      "response": {
+        "message": "The token field is required.",
+        "errors": {
+          "token": [
+            "The token field is required."
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "device_secret": "too-short",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+      },
+      "status": 422,
+      "response": {
+        "message": "The device secret field must be 32 to 128 random characters from A-Z, a-z, 0-9, - and _.",
+        "errors": {
+          "device_secret": [
+            "The device secret field must be 32 to 128 random characters from A-Z, a-z, 0-9, - and _."
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [],
+      "request": {
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+      },
+      "status": 422,
+      "response": {
+        "message": "The device secret field is required.",
+        "errors": {
+          "device_secret": [
+            "The device secret field is required."
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [
+        "X-Pushee-App-Key=pk_not_a_real_key"
+      ],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+      },
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices",
+      "modifiers": [
+        "state=subscriber_limit_reached"
+      ],
+      "request": {
+        "device_secret": "{{device_secret}}",
+        "platform": "ios",
+        "app_identifier": "com.acme.app",
+        "token": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
+      },
+      "status": 402,
+      "response": {
+        "message": "Subscriber limit reached for this plan.",
+        "code": "subscriber_limit_reached"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/identity",
+      "modifiers": [],
+      "request": {
+        "external_id": "user-42"
+      },
+      "status": 200,
+      "response": {
+        "id": "{{subscriber_id}}",
+        "external_id": "user-42",
+        "identity_verified": false
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/identity",
+      "modifiers": [],
+      "request": {
+        "external_id": "user-42",
+        "identity_hash": "86a7fc2883ace458e6fe1fb45d4672e7a35adc38383b0e1b0870cd6a42d1ddd8"
+      },
+      "status": 200,
+      "response": {
+        "id": "{{subscriber_id}}",
+        "external_id": "user-42",
+        "identity_verified": true
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/identity",
+      "modifiers": [],
+      "request": {
+        "external_id": "user-43",
+        "identity_hash": "86a7fc2883ace458e6fe1fb45d4672e7a35adc38383b0e1b0870cd6a42d1ddd8"
+      },
+      "status": 422,
+      "response": {
+        "message": "Identity hash is invalid.",
+        "errors": {
+          "identity_hash": [
+            "Identity hash is invalid."
+          ]
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/identity",
+      "modifiers": [],
+      "request": {
+        "external_id": "user-42",
+        "identity_hash": "not-a-hash"
+      },
+      "status": 422,
+      "response": {
+        "message": "The identity hash must be 64 hexadecimal characters.",
+        "errors": {
+          "identity_hash": [
+            "The identity hash must be 64 hexadecimal characters."
+          ]
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/identity",
+      "modifiers": [],
+      "request": {
+        "external_id": null
+      },
+      "status": 200,
+      "response": {
+        "id": "{{subscriber_id}}",
+        "external_id": null,
+        "identity_verified": false
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/identity",
+      "modifiers": [
+        "X-Pushee-Device-Secret=not-the-secret"
+      ],
+      "request": {
+        "external_id": "user-42"
+      },
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/tags",
+      "modifiers": [],
+      "request": {
+        "tags": {
+          "plan": "pro",
+          "logged_in": true,
+          "level": 7
+        }
+      },
+      "status": 200,
+      "response": {
+        "tags": {
+          "level": "7",
+          "logged_in": "true",
+          "plan": "pro"
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/tags",
+      "modifiers": [],
+      "request": {
+        "tags": {
+          "logged_in": null,
+          "plan": "   "
+        }
+      },
+      "status": 200,
+      "response": {
+        "tags": {
+          "level": "7"
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/tags",
+      "modifiers": [],
+      "request": {
+        "tags": {
+          "pushee_internal": "x"
+        }
+      },
+      "status": 422,
+      "response": {
+        "message": "The tags field uses a reserved tag key prefix.",
+        "errors": {
+          "tags": [
+            "The tags field uses a reserved tag key prefix."
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/events",
+      "modifiers": [],
+      "request": {
+        "events": [
+          {
+            "name": "purchase",
+            "properties": {
+              "sku": "A-1",
+              "price": 9.99,
+              "gift": false,
+              "coupon": null
+            },
+            "value": 9.99
+          },
+          {
+            "name": "level_up"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "accepted": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/events",
+      "modifiers": [],
+      "request": {
+        "events": [
+          {
+            "name": "pushee_opened"
+          }
+        ]
+      },
+      "status": 422,
+      "response": {
+        "message": "The events.0.name field uses a reserved prefix.",
+        "errors": {
+          "events.0.name": [
+            "The events.0.name field uses a reserved prefix."
+          ]
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/live-activities/{{activity_id}}",
+      "modifiers": [],
+      "request": {
+        "activity_type": "DeliveryAttributes",
+        "token": "80f6b8a1c7e04d6f9b1e2a3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70"
+      },
+      "status": 200,
+      "response": {
+        "activity_id": "order-1042",
+        "activity_type": "DeliveryAttributes"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/live-activities/{{activity_id}}",
+      "modifiers": [],
+      "request": null,
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/live-activity-types/{{activity_type}}/push-to-start",
+      "modifiers": [],
+      "request": {
+        "token": "9a8b7c6d5e4f30211f2e3d4c5b6a79881f2e3d4c5b6a79880f1e2d3c4b5a6978"
+      },
+      "status": 200,
+      "response": {
+        "activity_type": "DeliveryAttributes"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/live-activity-types/{{activity_type}}/push-to-start",
+      "modifiers": [],
+      "request": null,
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/events",
+      "modifiers": [],
+      "request": {
+        "subscriber": "{{subscriber_id}}",
+        "notification": "{{notification_id}}",
+        "type": "clicked",
+        "action": "track"
+      },
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/events",
+      "modifiers": [],
+      "request": {
+        "subscriber": "{{subscriber_id}}",
+        "notification": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "type": "received"
+      },
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/events",
+      "modifiers": [],
+      "request": {
+        "subscriber": "{{subscriber_id}}",
+        "notification": "{{notification_id}}",
+        "type": "seen"
+      },
+      "status": 422,
+      "response": {
+        "message": "The selected type is invalid.",
+        "errors": {
+          "type": [
+            "The selected type is invalid."
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/events",
+      "modifiers": [
+        "-X-Pushee-Device-Secret"
+      ],
+      "request": {
+        "subscriber": "{{subscriber_id}}",
+        "notification": "{{notification_id}}",
+        "type": "received"
+      },
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/events",
+      "modifiers": [],
+      "request": {
+        "notification": "{{notification_id}}",
+        "type": "received"
+      },
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox?limit=1",
+      "modifiers": [
+        "state=inbox"
+      ],
+      "request": null,
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "{{inbox_message_id}}",
+            "notification": "{{inbox_notification_id}}",
+            "title": "Your order shipped",
+            "body": "Arrives Tuesday",
+            "image_url": null,
+            "data": {
+              "deep_link": "acme://orders/42"
+            },
+            "read": false,
+            "read_at": null,
+            "created_at": "2026-12-06T09:30:00+00:00"
+          }
+        ],
+        "next_cursor": "{{inbox_cursor}}",
+        "unread_count": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox?limit=1&cursor={{inbox_cursor}}",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "{{older_inbox_message_id}}",
+            "notification": "{{welcome_notification_id}}",
+            "title": "Welcome to Acme",
+            "body": null,
+            "image_url": null,
+            "data": null,
+            "read": false,
+            "read_at": null,
+            "created_at": "2026-12-05T08:00:00+00:00"
+          }
+        ],
+        "next_cursor": null,
+        "unread_count": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox/{{inbox_message_id}}/read",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": "{{inbox_message_id}}",
+        "notification": "{{inbox_notification_id}}",
+        "title": "Your order shipped",
+        "body": "Arrives Tuesday",
+        "image_url": null,
+        "data": {
+          "deep_link": "acme://orders/42"
+        },
+        "read": true,
+        "read_at": "2026-12-06T09:31:00+00:00",
+        "created_at": "2026-12-06T09:30:00+00:00"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox/unread-count",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "unread_count": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox/{{inbox_message_id}}/unread",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": "{{inbox_message_id}}",
+        "notification": "{{inbox_notification_id}}",
+        "title": "Your order shipped",
+        "body": "Arrives Tuesday",
+        "image_url": null,
+        "data": {
+          "deep_link": "acme://orders/42"
+        },
+        "read": false,
+        "read_at": null,
+        "created_at": "2026-12-06T09:30:00+00:00"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox/read-all",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "unread_count": 0
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox/{{older_inbox_message_id}}",
+      "modifiers": [],
+      "request": null,
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox/{{older_inbox_message_id}}",
+      "modifiers": [],
+      "request": null,
+      "status": 404,
+      "response": {
+        "message": "Not found."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/inbox?limit=100",
+      "modifiers": [],
+      "request": null,
+      "status": 422,
+      "response": {
+        "message": "The limit field must be between 1 and 50.",
+        "errors": {
+          "limit": [
+            "The limit field must be between 1 and 50."
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/in-app-messages?language=de-AT",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "messages": [
+          {
+            "id": "{{in_app_message_id}}",
+            "priority": 10,
+            "triggers": [
+              {
+                "type": "session_start"
+              },
+              {
+                "type": "trigger",
+                "key": "level",
+                "op": "gt",
+                "value": 4
+              }
+            ],
+            "frequency": {
+              "type": "interval",
+              "hours": 24,
+              "max_times": 3
+            },
+            "starts_at": null,
+            "ends_at": null,
+            "content": {
+              "layout": "modal",
+              "title": "Jetzt Pro",
+              "body": "Unbegrenzte Projekte.",
+              "image_url": "https://cdn.example.com/pro.png",
+              "colors": {
+                "background": "#FFFFFF",
+                "text": "#111827",
+                "button_background": "#4F46E5",
+                "button_text": "#FFFFFF",
+                "overlay": "#00000080"
+              },
+              "dark_colors": null,
+              "buttons": [
+                {
+                  "id": "upgrade",
+                  "label": "Upgrade",
+                  "style": "primary",
+                  "action": {
+                    "type": "deep_link",
+                    "url": "myapp://upgrade"
+                  }
+                },
+                {
+                  "id": "later",
+                  "label": "Später",
+                  "style": "secondary",
+                  "action": {
+                    "type": "dismiss"
+                  }
+                }
+              ],
+              "close_button": true,
+              "dismiss_after_seconds": null
+            },
+            "state": {
+              "shown_count": 0,
+              "last_shown_at": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/in-app-messages/{{in_app_message_id}}/events",
+      "modifiers": [],
+      "request": {
+        "type": "click",
+        "button_id": "upgrade"
+      },
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/devices/{{subscriber_id}}/in-app-messages/{{in_app_message_id}}/events",
+      "modifiers": [],
+      "request": {
+        "type": "seen"
+      },
+      "status": 422,
+      "response": {
+        "message": "The selected type is invalid.",
+        "errors": {
+          "type": [
+            "The selected type is invalid."
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sdk/ping",
+      "modifiers": [],
+      "request": null,
+      "status": 200,
+      "response": {
+        "project": "{{project_id}}"
+      }
+    }
+  ],
+  "examples": {
+    "unauthenticated": {
+      "message": "Unauthenticated."
+    },
+    "subscriber-limit-reached": {
+      "message": "Subscriber limit reached for this plan.",
+      "code": "subscriber_limit_reached"
+    },
+    "new-subscriber-limit-reached": {
+      "message": "Daily limit of new subscribers reached for this project.",
+      "code": "new_subscriber_limit_reached"
+    },
+    "payload-input": {
+      "title": "Order shipped",
+      "body": "Your order #1042 is on its way.",
+      "image_url": "https://cdn.example.com/orders/1042.jpg",
+      "data": {
+        "order_id": "1042",
+        "deep_link": "acme://orders/1042"
+      },
+      "actions": [
+        {
+          "id": "track",
+          "title": "Track"
+        },
+        {
+          "id": "dismiss",
+          "title": "Dismiss"
+        }
+      ],
+      "collapse_id": "order-1042"
+    },
+    "payload-ios": {
+      "aps": {
+        "alert": {
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way."
+        },
+        "sound": "default",
+        "mutable-content": 1
+      },
+      "order_id": "1042",
+      "deep_link": "acme://orders/1042",
+      "pushee": {
+        "image": "https://cdn.example.com/orders/1042.jpg",
+        "actions": [
+          {
+            "id": "track",
+            "title": "Track"
+          },
+          {
+            "id": "dismiss",
+            "title": "Dismiss"
+          }
+        ],
+        "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+      }
+    },
+    "payload-android": {
+      "notification": {
+        "title": "Order shipped",
+        "body": "Your order #1042 is on its way.",
+        "image": "https://cdn.example.com/orders/1042.jpg"
+      },
+      "data": {
+        "order_id": "1042",
+        "deep_link": "acme://orders/1042",
+        "pushee_actions": "[{\"id\":\"track\",\"title\":\"Track\"},{\"id\":\"dismiss\",\"title\":\"Dismiss\"}]",
+        "pushee_image": "https://cdn.example.com/orders/1042.jpg",
+        "pushee_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+      },
+      "android": {
+        "collapse_key": "order-1042",
+        "priority": "HIGH"
+      }
+    },
+    "payload-web": {
+      "title": "Order shipped",
+      "body": "Your order #1042 is on its way.",
+      "image": "https://cdn.example.com/orders/1042.jpg",
+      "tag": "order-1042",
+      "actions": [
+        {
+          "action": "track",
+          "title": "Track"
+        },
+        {
+          "action": "dismiss",
+          "title": "Dismiss"
+        }
+      ],
+      "data": {
+        "order_id": "1042",
+        "deep_link": "acme://orders/1042"
+      },
+      "pushee": {
+        "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+      }
+    },
+    "rate-limited": {
+      "message": "Too Many Attempts."
+    }
+  }
+}
