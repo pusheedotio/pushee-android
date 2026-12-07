@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test (the release workflow passes the tag)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: JDK ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [17, 21]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Unit tests, lint, sample app
+        # ANDROID_HOME is set on the runner, so :pushee and :sample are part of the build.
+        run: ./gradlew --no-daemon test :pushee:lintRelease :sample:assembleDebug
+      - name: Maven artifacts (unsigned, local)
+        run: ./gradlew --no-daemon publishAllPublicationsToStagingRepository
+      - name: Show the staged artifacts
+        run: find build/staging-deploy -type f | sort

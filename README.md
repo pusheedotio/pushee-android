@@ -1,5 +1,7 @@
 # Pushee Android SDK (Kotlin)
 
+[![CI](https://github.com/pusheedotio/pushee-android/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pusheedotio/pushee-android/actions/workflows/ci.yml)
+
 Push notifications for native Android apps through [Pushee](https://pushee.io), the EU-hosted OneSignal alternative. Firebase Cloud Messaging delivers the pushes; the SDK registers the device, shows the notification (image, up to three buttons, your channel), reports `received` / `clicked`, keeps tags, identity and custom events in a queue that survives restarts, offers a Message Center (inbox) with a drop-in view, and follows every rule of the Pushee device API contract.
 
 - `io.pushee:pushee-android`: the Android library (minSdk 23, compileSdk 35, Kotlin, Java-callable).
