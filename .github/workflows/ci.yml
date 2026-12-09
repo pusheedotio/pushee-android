@@ -6,17 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      ref:
-        description: Git ref to test (the release workflow passes the tag)
-        type: string
-        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -30,8 +25,6 @@ jobs:
         java: [17, 21]
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

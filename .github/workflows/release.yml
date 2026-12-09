@@ -4,29 +4,22 @@ name: Release
 # Central (io.pushee:pushee-core, io.pushee:pushee-android; signed bundle uploaded to the Central
 # Portal).
 # A push of a version tag (v1.2.3) runs it; to release a tag that already exists, run it by
-# hand: Actions, Release, Run workflow, enter the tag. Every step is safe to run again.
+# hand from the tag: Actions, Release, Run workflow, "Use workflow from" = the tag. Every step is safe to run again.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing version tag to release, e.g. v1.2.3
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   test:
     uses: ./.github/workflows/ci.yml
-    with:
-      ref: refs/tags/${{ inputs.tag || github.ref_name }}
 
   release:
     name: GitHub release, Maven Central
@@ -36,7 +29,7 @@ jobs:
     permissions:
       contents: write
     env:
-      TAG: ${{ inputs.tag || github.ref_name }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v5
         with:
