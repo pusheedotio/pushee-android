@@ -21,6 +21,14 @@ internal class AndroidPlatform(context: Context, private val log: PusheeLogger) 
             timezone = TimeZone.getDefault().id,
             language = locale.toLanguageTag().takeIf { it.isNotEmpty() && it != "und" },
             country = locale.country.takeIf { it.length == 2 },
+            appVersion = try {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            } catch (e: Exception) {
+                null
+            },
+            osVersion = android.os.Build.VERSION.RELEASE,
+            deviceModel = android.os.Build.MODEL,
         )
     }
 

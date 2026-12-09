@@ -75,6 +75,17 @@ class WireFormatTest {
     }
 
     @Test
+    fun registrationSendsAppVersionOsVersionAndDeviceModel() {
+        val rig = Rig()
+        rig.platform.device = DeviceInfo("com.acme.app", null, null, null, appVersion = "2.3.1", osVersion = "15", deviceModel = "Pixel 8")
+        rig.start()
+        val body = rig.server.requests.first().body as Map<*, *>
+        assertEquals("2.3.1", body["app_version"])
+        assertEquals("15", body["os_version"])
+        assertEquals("Pixel 8", body["device_model"])
+    }
+
+    @Test
     fun nextLaunchRepeatsTheIdenticalRegistrationAndKeepsTheId() {
         val repeat = Contract.find("POST", "/api/v1/sdk/devices", 200) { ((it.request as Map<*, *>)["token"] as String).startsWith("a1b2") }
         val first = Rig().start()

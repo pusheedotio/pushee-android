@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Inbox: `InboxView` / `InboxStore` state changes are delivered on the main thread; before, they arrived on the worker thread and the inbox screen could stay on its spinner.
+- Registration sends `app_version`, `os_version` and `device_model`, so the dashboard shows them.
+
 ## 1.2.0
 
 - Launch URL: a tap on the notification body (not an action button) opens the push's `pushee_url` with `Intent.ACTION_VIEW` (http/https in the browser or the app's App Links, any other scheme as a deep link), for notifications the SDK built and for the background tap through FCM's own notification. Unsafe URLs (`javascript:`, `data:`, `file:`, `content:`, `intent:`, empty, relative, unparsable, http(s) without a host or with credentials) are refused and logged, never opened. `clicked` is reported as before.

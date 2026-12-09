@@ -2,7 +2,7 @@ package io.pushee.core
 
 /** The SDK's version, sent as `sdk_version`. Kept equal to `VERSION_NAME` (checked by a test). */
 public object PusheeSdk {
-    public const val VERSION: String = "1.2.0"
+    public const val VERSION: String = "1.2.1"
 }
 
 /** What the device tells the server about itself at every registration. */
@@ -15,6 +15,12 @@ public class DeviceInfo(
     public val language: String?,
     /** ISO 3166-1 alpha-2, `null` if unknown. */
     public val country: String?,
+    /** The app's `versionName`, `null` if unknown. */
+    public val appVersion: String? = null,
+    /** `Build.VERSION.RELEASE`, `null` if unknown. */
+    public val osVersion: String? = null,
+    /** `Build.MODEL`, `null` if unknown. */
+    public val deviceModel: String? = null,
 )
 
 public enum class PusheeEventType(public val wireName: String) {
@@ -89,6 +95,7 @@ public object Registration {
     public val FIELDS: Set<String> = setOf(
         "device_secret", "platform", "app_identifier", "token", "device_id", "sdk_version",
         "apns_environment", "notifications_enabled", "timezone", "language", "country",
+        "app_version", "os_version", "device_model",
     )
 
     /** Body of `POST /api/v1/sdk/devices` for Android. Unknown optional values are omitted, never null. */
@@ -110,6 +117,9 @@ public object Registration {
         device.timezone?.takeIf { it.isNotEmpty() }?.let { body["timezone"] = it }
         device.language?.takeIf { it.isNotEmpty() }?.let { body["language"] = it }
         device.country?.takeIf { it.isNotEmpty() }?.let { body["country"] = it }
+        device.appVersion?.takeIf { it.isNotEmpty() }?.let { body["app_version"] = it.take(32) }
+        device.osVersion?.takeIf { it.isNotEmpty() }?.let { body["os_version"] = it.take(32) }
+        device.deviceModel?.takeIf { it.isNotEmpty() }?.let { body["device_model"] = it.take(64) }
         return body
     }
 

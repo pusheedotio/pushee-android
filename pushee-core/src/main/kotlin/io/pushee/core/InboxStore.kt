@@ -69,7 +69,7 @@ public class PusheeInboxStore @JvmOverloads constructor(
         val gen = ++generation
         val empty = state.messages.isEmpty() && state.unreadCount == null
         set(state.copy(status = if (empty) PusheeInboxStatus.LOADING else PusheeInboxStatus.REFRESHING, error = null))
-        inbox.list(pageSize, null, unreadOnly).onComplete(DirectExecutor) { r ->
+        inbox.list(pageSize, null, unreadOnly).onComplete { r ->
             if (gen != generation) return@onComplete
             when (r) {
                 is PusheeResult.Success -> {
@@ -95,7 +95,7 @@ public class PusheeInboxStore @JvmOverloads constructor(
         if (state.status != PusheeInboxStatus.READY) return
         val gen = generation
         set(state.copy(status = PusheeInboxStatus.LOADING_MORE))
-        inbox.list(pageSize, next, unreadOnly).onComplete(DirectExecutor) { r ->
+        inbox.list(pageSize, next, unreadOnly).onComplete { r ->
             if (gen != generation) return@onComplete
             when (r) {
                 is PusheeResult.Success -> {
@@ -126,7 +126,7 @@ public class PusheeInboxStore @JvmOverloads constructor(
         val readAt = InboxWire.formatTimestamp(clock())
         set(state.copy(messages = before.messages.map { if (it.read) it else it.copy(read = true, readAt = readAt) }, unreadCount = 0))
         val task = PusheeTask<Unit>(DirectExecutor)
-        inbox.markAllRead().onComplete(DirectExecutor) { r ->
+        inbox.markAllRead().onComplete { r ->
             when (r) {
                 is PusheeResult.Success -> task.succeed(Unit)
                 is PusheeResult.Failure -> {
@@ -151,7 +151,7 @@ public class PusheeInboxStore @JvmOverloads constructor(
             ),
         )
         val task = PusheeTask<Unit>(DirectExecutor)
-        inbox.delete(id).onComplete(DirectExecutor) { r ->
+        inbox.delete(id).onComplete { r ->
             when (r) {
                 is PusheeResult.Success -> task.succeed(Unit)
                 is PusheeResult.Failure -> {
@@ -181,7 +181,7 @@ public class PusheeInboxStore @JvmOverloads constructor(
             replace(current!!.copy(read = read, readAt = if (read) InboxWire.formatTimestamp(clock()) else null), if (read) -1 else 1)
         }
         val task = PusheeTask<PusheeInboxMessage?>(DirectExecutor)
-        (if (read) inbox.markRead(id) else inbox.markUnread(id)).onComplete(DirectExecutor) { r ->
+        (if (read) inbox.markRead(id) else inbox.markUnread(id)).onComplete { r ->
             when (r) {
                 is PusheeResult.Success -> {
                     if (state.messages.any { it.id == id }) replace(r.value, 0)

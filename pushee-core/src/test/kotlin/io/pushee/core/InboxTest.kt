@@ -441,7 +441,7 @@ class InboxTest {
         PusheeInboxMessage(id, "n-$id", "Title $id", null, null, null, read, if (read) "2026-12-06T09:31:00+00:00" else null, "2026-12-06T09:30:00+00:00")
 
     /** A [PusheeInbox] whose answers the test hands out one by one. */
-    private class FakeInbox : PusheeInbox {
+    private class FakeInbox(val callbacks: java.util.concurrent.Executor = DirectExecutor) : PusheeInbox {
         val lists = ArrayList<Triple<Int, String?, Boolean>>()
         val listTasks = ArrayList<PusheeTask<PusheeInboxPage>>()
         val markTasks = ArrayList<Pair<String, PusheeTask<PusheeInboxMessage>>>()
@@ -450,7 +450,7 @@ class InboxTest {
 
         override fun list(limit: Int, cursor: String?, unreadOnly: Boolean): PusheeTask<PusheeInboxPage> {
             lists.add(Triple(limit, cursor, unreadOnly))
-            return PusheeTask<PusheeInboxPage>(DirectExecutor).also { listTasks.add(it) }
+            return PusheeTask<PusheeInboxPage>(callbacks).also { listTasks.add(it) }
         }
 
         override fun unreadCount(): PusheeTask<Int> = PusheeTask(DirectExecutor)
@@ -492,6 +492,20 @@ class InboxTest {
         store.loadMore()
         assertEquals(listOf(Triple(2, null, false), Triple(2, "c1", false)), api.lists)
         assertEquals(listOf(PusheeInboxStatus.LOADING, PusheeInboxStatus.READY, PusheeInboxStatus.LOADING_MORE, PusheeInboxStatus.READY), statuses)
+    }
+
+    @Test
+    fun storeDeliversStateChangesOnTheTasksCallbackExecutorNotTheWorkerThread() {
+        // On Android the callback executor is the main thread; a view rendering the state must never
+        // be called from the SDK worker that completes the request.
+        var onCallbackExecutor = false
+        val api = FakeInbox { command -> onCallbackExecutor = true; try { command.run() } finally { onCallbackExecutor = false } }
+        val store = PusheeInboxStore(api)
+        val seen = ArrayList<Pair<PusheeInboxStatus, Boolean>>()
+        store.subscribe { seen.add(it.status to onCallbackExecutor) }
+        store.refresh()
+        api.listTasks.single().succeed(PusheeInboxPage(listOf(msg("a")), null, 1))
+        assertEquals(PusheeInboxStatus.READY to true, seen.last())
     }
 
     @Test
