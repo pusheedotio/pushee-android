@@ -2,7 +2,7 @@ package io.pushee.core
 
 /** The SDK's version, sent as `sdk_version`. Kept equal to `VERSION_NAME` (checked by a test). */
 public object PusheeSdk {
-    public const val VERSION: String = "1.2.1"
+    public const val VERSION: String = "1.3.0"
 }
 
 /** What the device tells the server about itself at every registration. */

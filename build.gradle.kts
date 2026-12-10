@@ -1,9 +1,8 @@
 plugins {
-    id("com.android.application") version "8.13.0" apply false
-    id("com.android.library") version "8.13.0" apply false
-    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
-    id("org.jetbrains.kotlin.jvm") version "2.1.0" apply false
-    id("com.google.gms.google-services") version "4.4.2" apply false
+    id("com.android.application") version "9.5.3" apply false
+    id("com.android.library") version "9.5.3" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 // One version for every artifact; also sent as `sdk_version` (PusheeSdk.VERSION, checked by a test).

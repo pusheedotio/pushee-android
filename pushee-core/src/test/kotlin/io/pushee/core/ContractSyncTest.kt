@@ -7,9 +7,9 @@ import java.io.File
 
 /**
  * The wire-format tests read contract-examples.json, a copy of the example blocks of
- * docs/sdk-contract.md (the same file the Expo SDK uses), so they also run in the mirrored public
- * repository. Inside the monorepo this test fails when the copy is stale. Refresh it with:
- * UPDATE_CONTRACT_FIXTURES=1 ./gradlew :pushee-core:test
+ * docs/sdk-contract.md (the same file every client SDK uses, canonical in sdks/contract/fixtures),
+ * so they also run in the mirrored public repository. Inside the monorepo this test fails when the
+ * copy is stale. Refresh every SDK's copy with: node sdks/contract/sync.mjs
  */
 class ContractSyncTest {
     @Test

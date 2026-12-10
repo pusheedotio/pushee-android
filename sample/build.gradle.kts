@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 // Put your Firebase project's google-services.json next to this file to receive pushes; without it
@@ -11,13 +10,13 @@ if (file("google-services.json").exists()) {
 
 android {
     namespace = "io.pushee.sample"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // Must equal the Android app's application id in the Pushee project.
         applicationId = (project.findProperty("pusheeSampleApplicationId") as String?) ?: "io.pushee.sample"
         minSdk = 23
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         buildConfigField("String", "PUSHEE_APP_KEY", "\"${project.findProperty("pusheeAppKey") ?: "pk_replace_me"}\"")
@@ -27,9 +26,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         buildConfig = true
     }
@@ -37,6 +33,6 @@ android {
 
 dependencies {
     implementation(project(":pushee"))
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.activity:activity-ktx:1.13.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }

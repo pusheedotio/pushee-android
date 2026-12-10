@@ -1,0 +1,998 @@
+{
+  "$comment": "Canonical SDK contract rules derived from docs/sdk-contract.md and the server code. Do not edit an SDK copy: edit sdks/contract/fixtures/contract-rules.json and run `node sdks/contract/sync.mjs`. tests/Feature/Docs/SdkContractFixturesTest.php replays these cases against the real API.",
+  "retry": {
+    "$comment": "Contract \"Errors, retries and rate limits\", rule 14. outcome: success | retry (network error, 5xx, 429; wait at least retry_after_seconds when set) | unauthenticated (401: re-register once, never retry unchanged) | plan_limit (402 subscriber_limit_reached: wait at least an hour) | fail (any other 4xx: never retry). status null is a network error or timeout.",
+    "retry_after": "An integer number of seconds",
+    "backoff": {
+      "base_seconds": 1,
+      "factor": 2,
+      "jitter": true,
+      "cap": "a few minutes"
+    },
+    "cases": [
+      {
+        "name": "200 ok",
+        "status": 200,
+        "outcome": "success"
+      },
+      {
+        "name": "201 created",
+        "status": 201,
+        "outcome": "success"
+      },
+      {
+        "name": "204 no content",
+        "status": 204,
+        "outcome": "success"
+      },
+      {
+        "name": "network error",
+        "status": null,
+        "outcome": "retry"
+      },
+      {
+        "name": "500",
+        "status": 500,
+        "outcome": "retry"
+      },
+      {
+        "name": "502",
+        "status": 502,
+        "outcome": "retry"
+      },
+      {
+        "name": "503",
+        "status": 503,
+        "outcome": "retry"
+      },
+      {
+        "name": "429 with Retry-After",
+        "status": 429,
+        "retry_after": "30",
+        "body_example": "rate-limited",
+        "outcome": "retry",
+        "retry_after_seconds": 30
+      },
+      {
+        "name": "429 without Retry-After",
+        "status": 429,
+        "body_example": "rate-limited",
+        "outcome": "retry",
+        "retry_after_seconds": null
+      },
+      {
+        "name": "429 daily new-device limit",
+        "status": 429,
+        "retry_after": "3600",
+        "body_example": "new-subscriber-limit-reached",
+        "outcome": "retry",
+        "retry_after_seconds": 3600
+      },
+      {
+        "name": "401",
+        "status": 401,
+        "body_example": "unauthenticated",
+        "outcome": "unauthenticated"
+      },
+      {
+        "name": "402 plan limit",
+        "status": 402,
+        "body_example": "subscriber-limit-reached",
+        "outcome": "plan_limit",
+        "code": "subscriber_limit_reached"
+      },
+      {
+        "name": "400",
+        "status": 400,
+        "outcome": "fail"
+      },
+      {
+        "name": "403",
+        "status": 403,
+        "outcome": "fail"
+      },
+      {
+        "name": "404",
+        "status": 404,
+        "outcome": "fail"
+      },
+      {
+        "name": "405",
+        "status": 405,
+        "outcome": "fail"
+      },
+      {
+        "name": "413",
+        "status": 413,
+        "outcome": "fail"
+      },
+      {
+        "name": "422",
+        "status": 422,
+        "outcome": "fail"
+      }
+    ]
+  },
+  "tags": {
+    "$comment": "PUT /api/v1/sdk/devices/{id}/tags, contract \"Tag rules\". Each case is one request body `{\"tags\": tags}` on a device without tags: valid is a 200, invalid a 422 on `tags`. An SDK with a client-side tag check must accept every valid case and reject every invalid one.",
+    "cases": [
+      {
+        "name": "string, number and boolean values",
+        "tags": {
+          "plan": "pro",
+          "level": 7,
+          "logged_in": true
+        },
+        "valid": true
+      },
+      {
+        "name": "null removes",
+        "tags": {
+          "plan": null
+        },
+        "valid": true
+      },
+      {
+        "name": "whitespace-only value removes",
+        "tags": {
+          "plan": "   "
+        },
+        "valid": true
+      },
+      {
+        "name": "key characters _ . : -",
+        "tags": {
+          "a_b.c:d-e": "x"
+        },
+        "valid": true
+      },
+      {
+        "name": "key of 64 characters",
+        "tags": {
+          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": "x"
+        },
+        "valid": true
+      },
+      {
+        "name": "value of 256 characters",
+        "tags": {
+          "plan": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+        },
+        "valid": true
+      },
+      {
+        "name": "100 keys",
+        "tags": {
+          "t1": "x",
+          "t2": "x",
+          "t3": "x",
+          "t4": "x",
+          "t5": "x",
+          "t6": "x",
+          "t7": "x",
+          "t8": "x",
+          "t9": "x",
+          "t10": "x",
+          "t11": "x",
+          "t12": "x",
+          "t13": "x",
+          "t14": "x",
+          "t15": "x",
+          "t16": "x",
+          "t17": "x",
+          "t18": "x",
+          "t19": "x",
+          "t20": "x",
+          "t21": "x",
+          "t22": "x",
+          "t23": "x",
+          "t24": "x",
+          "t25": "x",
+          "t26": "x",
+          "t27": "x",
+          "t28": "x",
+          "t29": "x",
+          "t30": "x",
+          "t31": "x",
+          "t32": "x",
+          "t33": "x",
+          "t34": "x",
+          "t35": "x",
+          "t36": "x",
+          "t37": "x",
+          "t38": "x",
+          "t39": "x",
+          "t40": "x",
+          "t41": "x",
+          "t42": "x",
+          "t43": "x",
+          "t44": "x",
+          "t45": "x",
+          "t46": "x",
+          "t47": "x",
+          "t48": "x",
+          "t49": "x",
+          "t50": "x",
+          "t51": "x",
+          "t52": "x",
+          "t53": "x",
+          "t54": "x",
+          "t55": "x",
+          "t56": "x",
+          "t57": "x",
+          "t58": "x",
+          "t59": "x",
+          "t60": "x",
+          "t61": "x",
+          "t62": "x",
+          "t63": "x",
+          "t64": "x",
+          "t65": "x",
+          "t66": "x",
+          "t67": "x",
+          "t68": "x",
+          "t69": "x",
+          "t70": "x",
+          "t71": "x",
+          "t72": "x",
+          "t73": "x",
+          "t74": "x",
+          "t75": "x",
+          "t76": "x",
+          "t77": "x",
+          "t78": "x",
+          "t79": "x",
+          "t80": "x",
+          "t81": "x",
+          "t82": "x",
+          "t83": "x",
+          "t84": "x",
+          "t85": "x",
+          "t86": "x",
+          "t87": "x",
+          "t88": "x",
+          "t89": "x",
+          "t90": "x",
+          "t91": "x",
+          "t92": "x",
+          "t93": "x",
+          "t94": "x",
+          "t95": "x",
+          "t96": "x",
+          "t97": "x",
+          "t98": "x",
+          "t99": "x",
+          "t100": "x"
+        },
+        "valid": true
+      },
+      {
+        "name": "empty object",
+        "tags": {},
+        "valid": false
+      },
+      {
+        "name": "101 keys",
+        "tags": {
+          "t1": "x",
+          "t2": "x",
+          "t3": "x",
+          "t4": "x",
+          "t5": "x",
+          "t6": "x",
+          "t7": "x",
+          "t8": "x",
+          "t9": "x",
+          "t10": "x",
+          "t11": "x",
+          "t12": "x",
+          "t13": "x",
+          "t14": "x",
+          "t15": "x",
+          "t16": "x",
+          "t17": "x",
+          "t18": "x",
+          "t19": "x",
+          "t20": "x",
+          "t21": "x",
+          "t22": "x",
+          "t23": "x",
+          "t24": "x",
+          "t25": "x",
+          "t26": "x",
+          "t27": "x",
+          "t28": "x",
+          "t29": "x",
+          "t30": "x",
+          "t31": "x",
+          "t32": "x",
+          "t33": "x",
+          "t34": "x",
+          "t35": "x",
+          "t36": "x",
+          "t37": "x",
+          "t38": "x",
+          "t39": "x",
+          "t40": "x",
+          "t41": "x",
+          "t42": "x",
+          "t43": "x",
+          "t44": "x",
+          "t45": "x",
+          "t46": "x",
+          "t47": "x",
+          "t48": "x",
+          "t49": "x",
+          "t50": "x",
+          "t51": "x",
+          "t52": "x",
+          "t53": "x",
+          "t54": "x",
+          "t55": "x",
+          "t56": "x",
+          "t57": "x",
+          "t58": "x",
+          "t59": "x",
+          "t60": "x",
+          "t61": "x",
+          "t62": "x",
+          "t63": "x",
+          "t64": "x",
+          "t65": "x",
+          "t66": "x",
+          "t67": "x",
+          "t68": "x",
+          "t69": "x",
+          "t70": "x",
+          "t71": "x",
+          "t72": "x",
+          "t73": "x",
+          "t74": "x",
+          "t75": "x",
+          "t76": "x",
+          "t77": "x",
+          "t78": "x",
+          "t79": "x",
+          "t80": "x",
+          "t81": "x",
+          "t82": "x",
+          "t83": "x",
+          "t84": "x",
+          "t85": "x",
+          "t86": "x",
+          "t87": "x",
+          "t88": "x",
+          "t89": "x",
+          "t90": "x",
+          "t91": "x",
+          "t92": "x",
+          "t93": "x",
+          "t94": "x",
+          "t95": "x",
+          "t96": "x",
+          "t97": "x",
+          "t98": "x",
+          "t99": "x",
+          "t100": "x",
+          "t101": "x"
+        },
+        "valid": false
+      },
+      {
+        "name": "key of 65 characters",
+        "tags": {
+          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": "x"
+        },
+        "valid": false
+      },
+      {
+        "name": "key with a space",
+        "tags": {
+          "has space": "x"
+        },
+        "valid": false
+      },
+      {
+        "name": "key with a slash",
+        "tags": {
+          "a/b": "x"
+        },
+        "valid": false
+      },
+      {
+        "name": "reserved prefix",
+        "tags": {
+          "pushee_internal": "x"
+        },
+        "valid": false
+      },
+      {
+        "name": "reserved prefix in any case",
+        "tags": {
+          "PUSHEE_internal": "x"
+        },
+        "valid": false
+      },
+      {
+        "name": "reserved prefix also when removing",
+        "tags": {
+          "pushee_internal": null
+        },
+        "valid": false
+      },
+      {
+        "name": "value of 257 characters",
+        "tags": {
+          "plan": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+        },
+        "valid": false
+      },
+      {
+        "name": "nested object value",
+        "tags": {
+          "plan": {
+            "tier": "pro"
+          }
+        },
+        "valid": false
+      },
+      {
+        "name": "list value",
+        "tags": {
+          "plan": [
+            "pro"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "name": "NUL byte in value",
+        "tags": {
+          "plan": "p\u0000ro"
+        },
+        "valid": false
+      }
+    ]
+  },
+  "events": {
+    "$comment": "POST /api/v1/sdk/devices/{id}/events, contract \"Custom events\". Each case is one event sent as `{\"events\": [event]}`: valid is a 200 with `{\"accepted\": 1}`, invalid a 422. `rule` says which part is wrong (name, properties or value), so an SDK that only checks names replays only the name cases.",
+    "cases": [
+      {
+        "name": "name only",
+        "event": {
+          "name": "level_up"
+        },
+        "valid": true
+      },
+      {
+        "name": "name with _ . : -",
+        "event": {
+          "name": "signup.completed:v2-a_b"
+        },
+        "valid": true
+      },
+      {
+        "name": "name of 64 characters",
+        "event": {
+          "name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "valid": true
+      },
+      {
+        "name": "flat properties and value",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "sku": "A-1",
+            "price": 9.99,
+            "gift": false,
+            "coupon": null
+          },
+          "value": 9.99
+        },
+        "valid": true
+      },
+      {
+        "name": "20 properties",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "p1": "x",
+            "p2": "x",
+            "p3": "x",
+            "p4": "x",
+            "p5": "x",
+            "p6": "x",
+            "p7": "x",
+            "p8": "x",
+            "p9": "x",
+            "p10": "x",
+            "p11": "x",
+            "p12": "x",
+            "p13": "x",
+            "p14": "x",
+            "p15": "x",
+            "p16": "x",
+            "p17": "x",
+            "p18": "x",
+            "p19": "x",
+            "p20": "x"
+          }
+        },
+        "valid": true
+      },
+      {
+        "name": "property value of 256 characters",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "note": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+          }
+        },
+        "valid": true
+      },
+      {
+        "name": "value at the upper bound",
+        "event": {
+          "name": "purchase",
+          "value": 1000000000
+        },
+        "valid": true
+      },
+      {
+        "name": "value at the lower bound",
+        "event": {
+          "name": "refund",
+          "value": -1000000000
+        },
+        "valid": true
+      },
+      {
+        "name": "empty name",
+        "rule": "name",
+        "event": {
+          "name": ""
+        },
+        "valid": false
+      },
+      {
+        "name": "name of 65 characters",
+        "rule": "name",
+        "event": {
+          "name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "valid": false
+      },
+      {
+        "name": "name with a space",
+        "rule": "name",
+        "event": {
+          "name": "has space"
+        },
+        "valid": false
+      },
+      {
+        "name": "reserved name prefix",
+        "rule": "name",
+        "event": {
+          "name": "pushee_opened"
+        },
+        "valid": false
+      },
+      {
+        "name": "reserved name prefix in any case",
+        "rule": "name",
+        "event": {
+          "name": "Pushee_opened"
+        },
+        "valid": false
+      },
+      {
+        "name": "21 properties",
+        "rule": "properties",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "p1": "x",
+            "p2": "x",
+            "p3": "x",
+            "p4": "x",
+            "p5": "x",
+            "p6": "x",
+            "p7": "x",
+            "p8": "x",
+            "p9": "x",
+            "p10": "x",
+            "p11": "x",
+            "p12": "x",
+            "p13": "x",
+            "p14": "x",
+            "p15": "x",
+            "p16": "x",
+            "p17": "x",
+            "p18": "x",
+            "p19": "x",
+            "p20": "x",
+            "p21": "x"
+          }
+        },
+        "valid": false
+      },
+      {
+        "name": "property key with a space",
+        "rule": "properties",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "bad key": "x"
+          }
+        },
+        "valid": false
+      },
+      {
+        "name": "nested property",
+        "rule": "properties",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "item": {
+              "sku": "A-1"
+            }
+          }
+        },
+        "valid": false
+      },
+      {
+        "name": "list property",
+        "rule": "properties",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "skus": [
+              "A-1"
+            ]
+          }
+        },
+        "valid": false
+      },
+      {
+        "name": "property value of 257 characters",
+        "rule": "properties",
+        "event": {
+          "name": "purchase",
+          "properties": {
+            "note": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+          }
+        },
+        "valid": false
+      },
+      {
+        "name": "value above the upper bound",
+        "rule": "value",
+        "event": {
+          "name": "purchase",
+          "value": 1000000001
+        },
+        "valid": false
+      },
+      {
+        "name": "value below the lower bound",
+        "rule": "value",
+        "event": {
+          "name": "refund",
+          "value": -1000000001
+        },
+        "valid": false
+      }
+    ],
+    "batch": {
+      "max_events": 50
+    }
+  },
+  "payloads": {
+    "$comment": "Contract \"What the SDK receives: the push payload\". `message` is what the server sends (the PushMessage fields; `options` as in the API); `ios` is the APNs body (userInfo), `android` the FCM `message` without the token (an SDK gets `data`, plus `notification.title` / `.body` when the notification is shown), `web` the Web Push JSON. `expect` is what an SDK parses from it: notification_id, title, body, image, actions, launch_url and silent exactly; `data` must be contained in the parsed data (an SDK may keep more keys). The server test rebuilds every payload from `message`.",
+    "cases": [
+      {
+        "name": "order",
+        "message": {
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way.",
+          "image_url": "https://cdn.example.com/orders/1042.jpg",
+          "data": {
+            "order_id": "1042",
+            "deep_link": "acme://orders/1042"
+          },
+          "actions": [
+            {
+              "id": "track",
+              "title": "Track"
+            },
+            {
+              "id": "dismiss",
+              "title": "Dismiss"
+            }
+          ],
+          "collapse_id": "order-1042",
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+        },
+        "ios": {
+          "aps": {
+            "alert": {
+              "title": "Order shipped",
+              "body": "Your order #1042 is on its way."
+            },
+            "sound": "default",
+            "mutable-content": 1
+          },
+          "order_id": "1042",
+          "deep_link": "acme://orders/1042",
+          "pushee": {
+            "image": "https://cdn.example.com/orders/1042.jpg",
+            "actions": [
+              {
+                "id": "track",
+                "title": "Track"
+              },
+              {
+                "id": "dismiss",
+                "title": "Dismiss"
+              }
+            ],
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          }
+        },
+        "android": {
+          "notification": {
+            "title": "Order shipped",
+            "body": "Your order #1042 is on its way.",
+            "image": "https://cdn.example.com/orders/1042.jpg"
+          },
+          "data": {
+            "order_id": "1042",
+            "deep_link": "acme://orders/1042",
+            "pushee_actions": "[{\"id\":\"track\",\"title\":\"Track\"},{\"id\":\"dismiss\",\"title\":\"Dismiss\"}]",
+            "pushee_image": "https://cdn.example.com/orders/1042.jpg",
+            "pushee_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          },
+          "android": {
+            "collapse_key": "order-1042",
+            "priority": "HIGH"
+          }
+        },
+        "expect": {
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way.",
+          "image": "https://cdn.example.com/orders/1042.jpg",
+          "actions": [
+            {
+              "id": "track",
+              "title": "Track"
+            },
+            {
+              "id": "dismiss",
+              "title": "Dismiss"
+            }
+          ],
+          "data": {
+            "order_id": "1042",
+            "deep_link": "acme://orders/1042"
+          },
+          "launch_url": null,
+          "silent": false
+        },
+        "web": {
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way.",
+          "image": "https://cdn.example.com/orders/1042.jpg",
+          "tag": "order-1042",
+          "actions": [
+            {
+              "action": "track",
+              "title": "Track"
+            },
+            {
+              "action": "dismiss",
+              "title": "Dismiss"
+            }
+          ],
+          "data": {
+            "order_id": "1042",
+            "deep_link": "acme://orders/1042"
+          },
+          "pushee": {
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          }
+        }
+      },
+      {
+        "name": "launch-url",
+        "message": {
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way.",
+          "data": {
+            "order_id": "1042",
+            "url": "acme://orders/1042"
+          },
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+        },
+        "ios": {
+          "aps": {
+            "alert": {
+              "title": "Order shipped",
+              "body": "Your order #1042 is on its way."
+            },
+            "sound": "default"
+          },
+          "order_id": "1042",
+          "url": "acme://orders/1042",
+          "pushee": {
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+            "url": "acme://orders/1042"
+          }
+        },
+        "android": {
+          "notification": {
+            "title": "Order shipped",
+            "body": "Your order #1042 is on its way."
+          },
+          "data": {
+            "order_id": "1042",
+            "url": "acme://orders/1042",
+            "pushee_id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+            "pushee_url": "acme://orders/1042"
+          },
+          "android": {
+            "priority": "HIGH"
+          }
+        },
+        "expect": {
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way.",
+          "image": null,
+          "actions": [],
+          "data": {
+            "order_id": "1042",
+            "url": "acme://orders/1042"
+          },
+          "launch_url": "acme://orders/1042",
+          "silent": false
+        },
+        "web": {
+          "title": "Order shipped",
+          "body": "Your order #1042 is on its way.",
+          "data": {
+            "order_id": "1042",
+            "url": "acme://orders/1042"
+          },
+          "pushee": {
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          }
+        }
+      },
+      {
+        "name": "title-only",
+        "message": {
+          "title": "Hello",
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+        },
+        "ios": {
+          "aps": {
+            "alert": {
+              "title": "Hello"
+            },
+            "sound": "default"
+          },
+          "pushee": {
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          }
+        },
+        "android": {
+          "notification": {
+            "title": "Hello"
+          },
+          "data": {
+            "pushee_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          },
+          "android": {
+            "priority": "HIGH"
+          }
+        },
+        "expect": {
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+          "title": "Hello",
+          "body": null,
+          "image": null,
+          "actions": [],
+          "data": {},
+          "launch_url": null,
+          "silent": false
+        },
+        "web": {
+          "title": "Hello",
+          "pushee": {
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          }
+        }
+      },
+      {
+        "name": "silent",
+        "message": {
+          "title": "",
+          "data": {
+            "sync": "inbox"
+          },
+          "options": {
+            "content_available": true
+          },
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+        },
+        "ios": {
+          "aps": {
+            "content-available": 1
+          },
+          "sync": "inbox",
+          "pushee": {
+            "id": "01jc5x3k9m2v7n4q8r6t0y1zab"
+          }
+        },
+        "android": {
+          "data": {
+            "sync": "inbox",
+            "pushee_id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+            "pushee_silent": "true"
+          },
+          "android": {
+            "priority": "HIGH"
+          }
+        },
+        "expect": {
+          "notification_id": "01jc5x3k9m2v7n4q8r6t0y1zab",
+          "title": null,
+          "body": null,
+          "image": null,
+          "actions": [],
+          "data": {
+            "sync": "inbox"
+          },
+          "launch_url": null,
+          "silent": true
+        }
+      }
+    ]
+  },
+  "launch_urls": {
+    "$comment": "Contract \"Push options in the payload\", launch URL: an SDK opens a safe launch URL (http(s) with a host, or another scheme as a deep link) and never `javascript:`, `data:`, `file:` or `vbscript:`. The server refuses the unsafe ones as `launch_url` (422) and accepts the safe ones.",
+    "cases": [
+      {
+        "url": "https://acme.example/orders/1042",
+        "safe": true
+      },
+      {
+        "url": "acme://orders/1042",
+        "safe": true
+      },
+      {
+        "url": "javascript:alert(1)",
+        "safe": false
+      },
+      {
+        "url": "JavaScript:alert(1)",
+        "safe": false
+      },
+      {
+        "url": "data:text/html,hi",
+        "safe": false
+      },
+      {
+        "url": "file:///etc/passwd",
+        "safe": false
+      },
+      {
+        "url": "vbscript:msgbox(1)",
+        "safe": false
+      }
+    ]
+  }
+}

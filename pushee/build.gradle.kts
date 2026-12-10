@@ -1,11 +1,10 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "io.pushee.android"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // AndroidKeyStore AES-GCM keys need API 23; current firebase-messaging needs 23 as well.
@@ -16,10 +15,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += listOf("-opt-in=io.pushee.core.InternalPusheeApi")
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -36,6 +31,15 @@ android {
 
 kotlin {
     explicitApi()
+    // Built with a current Kotlin, published for apps on Kotlin 2.1 and newer: metadata, API level
+    // and the kotlin-stdlib dependency stay at 2.2 (the oldest level Kotlin 2.5 emits; Kotlin 2.1 compilers read it).
+    coreLibrariesVersion = "2.2.0"
+    compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        optIn.add("io.pushee.core.InternalPusheeApi")
+    }
 }
 
 dependencies {
@@ -44,10 +48,10 @@ dependencies {
     // and applies the com.google.gms.google-services plugin. Override the version with a newer
     // firebase-messaging (or the Firebase BoM) in the app when another library needs one.
     implementation("com.google.firebase:firebase-messaging:25.1.3")
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-ktx:1.18.0")
     // PusheeInboxView (the drop-in Message Center). R8 removes them from apps that do not use it.
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
 
     testImplementation("junit:junit:4.13.2")
 }

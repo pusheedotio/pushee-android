@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Dependencies: `androidx.core:core-ktx` 1.18.0 (was 1.15.0), `androidx.recyclerview` 1.4.0, `androidx.swiperefreshlayout` 1.2.0; `firebase-messaging` stays on 25.1.3 (26 needs minSdk 24). Apps now need `compileSdk` 36 and Android Gradle Plugin 8.9.1 or newer (what `core` 1.18 requires).
+- The SDK is built with Android Gradle Plugin 9.5, Gradle 9.9 and Kotlin 2.5, and published at Kotlin language/API level 2.2 with `kotlin-stdlib` 2.2.0: apps need Kotlin 2.1 or newer (was 2.0).
+
 ## 1.2.1
 
 - Inbox: `InboxView` / `InboxStore` state changes are delivered on the main thread; before, they arrived on the worker thread and the inbox screen could stay on its spinner.

@@ -224,10 +224,9 @@ Live Activities are an iOS feature; the Android SDK has no Live Activity API (th
 ```bash
 ./gradlew :pushee-core:test          # pure JVM: runs with only a JDK (17+)
 ./gradlew test assemble lint         # everything, needs the Android SDK (ANDROID_HOME or local.properties)
-UPDATE_CONTRACT_FIXTURES=1 ./gradlew :pushee-core:test   # refresh the contract fixture after a contract change
 ```
 
-Without an Android SDK the build includes only `:pushee-core`. The wire-format tests replay `pushee-core/src/test/resources/contract-examples.json`, the example blocks of the Pushee device API contract (the same fixture as the Expo SDK).
+Without an Android SDK the build includes only `:pushee-core`. The wire-format tests replay `pushee-core/src/test/resources/contract-examples.json`, the example blocks of the Pushee device API contract, and `ContractRulesTest` replays `contract-rules.json` (retry rules, tag and event validation, payload parsing, launch URLs); both are copies of the fixtures every Pushee SDK replays.
 
 Publishing (Maven Central, manual): `./gradlew publishAllPublicationsToStagingRepository` writes a signed Maven layout to `build/staging-deploy` when `ORG_GRADLE_PROJECT_signingInMemoryKey` and `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword` are set; zip it and upload it in the Central Portal.
 
