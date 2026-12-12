@@ -718,9 +718,16 @@ public class PusheeEngine(
                         identityVerified = body?.get("identity_verified") == true,
                     ),
                 )
-                is Op.Tags -> op.task?.succeed(
-                    (body?.get("tags") as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v.toString() } ?: emptyMap(),
-                )
+                is Op.Tags -> {
+                    // Contract: values that do not fit a declared attribute type are left out, not a 422.
+                    val rejected = (body?.get("rejected_tags") as? List<*>)?.filterIsInstance<String>()?.filter { it.isNotEmpty() }.orEmpty()
+                    if (rejected.isNotEmpty()) {
+                        log.warn("Tags left out because their value does not fit the type declared for them in the project: ${rejected.sorted().joinToString(", ")}.")
+                    }
+                    op.task?.succeed(
+                        (body?.get("tags") as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v.toString() } ?: emptyMap(),
+                    )
+                }
                 is Op.Event -> op.task?.succeed(Unit)
                 is Op.Custom -> op.task?.succeed(Unit)
                 is Op.InApp -> Unit

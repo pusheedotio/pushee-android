@@ -12,7 +12,7 @@ Push notifications for native Android apps through [Pushee](https://pushee.io), 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.pushee:pushee-android:1.2.0")
+    implementation("io.pushee:pushee-android:1.4.0")
 }
 ```
 

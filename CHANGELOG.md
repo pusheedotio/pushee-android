@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Tags: when the project declared a type for a tag key and a value does not fit it, the server leaves that tag out and applies the others. The SDK now logs the left-out keys (never the values) at warning level; `setTags` still completes with the device's tag set and does not fail.
+
 ## 1.3.0
 
 - Dependencies: `androidx.core:core-ktx` 1.18.0 (was 1.15.0), `androidx.recyclerview` 1.4.0, `androidx.swiperefreshlayout` 1.2.0; `firebase-messaging` stays on 25.1.3 (26 needs minSdk 24). Apps now need `compileSdk` 36 and Android Gradle Plugin 8.9.1 or newer (what `core` 1.18 requires).

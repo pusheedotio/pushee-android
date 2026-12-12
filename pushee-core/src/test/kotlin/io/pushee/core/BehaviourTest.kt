@@ -72,6 +72,20 @@ class BehaviourTest {
         assertEquals(1, rig.server.of("/devices/[^/]+/events$").size)
     }
 
+    // ---- rejected tags ----
+
+    @Test
+    fun rejectedTagsAreLoggedAsAWarningAndTheCallSucceeds() {
+        val rig = Rig().start()
+        rig.server.once("/tags$", 200, mapOf("tags" to mapOf("plan" to "pro"), "rejected_tags" to listOf("level", "birthday")))
+        val result = rig.resultOf(rig.engine.setTags(mapOf("plan" to "pro", "level" to "high", "birthday" to "soon")))
+        assertEquals(mapOf("plan" to "pro"), (result as PusheeResult.Success).value)
+        val warnings = rig.logs.filter { it.first == PusheeLogLevel.WARN && it.second.contains("Tags left out") }
+        assertEquals(1, warnings.size)
+        assertTrue(warnings[0].second.contains("birthday, level"))
+        assertFalse(warnings[0].second.contains("high"))
+    }
+
     // ---- 401 ----
 
     @Test
